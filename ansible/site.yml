@@ -1,0 +1,24 @@
+- name: Prepare TaskFlow host
+  hosts: taskflow
+  become: true
+  tasks:
+    - name: Install Docker and Compose plugin
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2]
+        state: present
+        update_cache: true
+    - name: Ensure Docker is enabled
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+    - name: Create deployment directory
+      ansible.builtin.file:
+        path: /opt/taskflow
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+    - name: Show next deployment action
+      ansible.builtin.debug:
+        msg: "Copy the reviewed compose file and secure environment file to /opt/taskflow, then run docker compose up -d."
